@@ -57,7 +57,10 @@ function queryAll(sql: string, params: (string | number | null)[] = []): Contact
   stmt.bind(params);
   const rows: Contact[] = [];
   while (stmt.step()) {
-    rows.push(stmt.getAsObject() as unknown as Contact);
+    const row = stmt.getAsObject() as unknown as Contact;
+    row.id = Number(row.id);
+    if (row.linkedId !== null) row.linkedId = Number(row.linkedId);
+    rows.push(row);
   }
   stmt.free();
   return rows;
@@ -69,8 +72,8 @@ function queryRun(sql: string, params: (string | number | null)[] = []): void {
 }
 
 function getLastInsertId(): number {
-  const result = db.exec("SELECT last_insert_rowid() as id");
-  return result[0].values[0][0] as number;
+  const result = db.exec("SELECT last_insert_rowid()");
+  return Number(result[0].values[0][0]);
 }
 
 function getContactsByEmailOrPhone(email: string | null, phoneNumber: string | null): Contact[] {
